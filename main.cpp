@@ -1,76 +1,33 @@
-#include "Trie.h"
+#include <iostream>
+#include <fstream>
+#include <string>
+#include "include/Trie.h"
+using namespace std;
 
-// === TrieNode Constructor ===
-TrieNode::TrieNode() {
-    isEndOfWord = false;
-    for (int i = 0; i < 26; i++)
-        children[i] = nullptr;
-}
+int main() {
+    Trie t;
+    string word;
+    ifstream file("dictionary.txt");
 
-// === Trie Constructor ===
-Trie::Trie() {
-    root = new TrieNode();
-}
-
-// === INSERT FUNCTION ===
-void Trie::insert(const string &word) {
-    TrieNode* temp = root;
-
-    for (char c : word) {
-        int index = c - 'a';
-        if (!temp->children[index])
-            temp->children[index] = new TrieNode();
-        temp = temp->children[index];
+    if (!file) {
+        cout << "Could not open dictionary file." << endl;
+        return 1;
     }
 
-    temp->isEndOfWord = true;
-}
-
-// === SEARCH FUNCTION ===
-bool Trie::search(const string &word) {
-    TrieNode* temp = root;
-
-    for (char c : word) {
-        int index = c - 'a';
-        if (!temp->children[index])
-            return false;
-        temp = temp->children[index];
+    // Load dictionary into Trie
+    while (file >> word) {
+        t.insert(word);
     }
 
-    return temp->isEndOfWord;
-}
-
-// === DELETE HELPER ===
-bool Trie::deleteHelper(TrieNode* node, const string &word, int depth) {
-    if (!node) return false;
-
-    if (depth == word.size()) {
-        if (!node->isEndOfWord) return false;
-        node->isEndOfWord = false;
-        return isEmpty(node);
+    cout << "Enter a word to check (or 'exit' to quit): ";
+    while (cin >> word && word != "exit") {
+        if (t.search(word)) {
+            cout << word << " is spelled correctly." << endl;
+        } else {
+            cout << word << " is misspelled." << endl;
+        }
+        cout << "Enter a word to check (or 'exit' to quit): ";
     }
 
-    int index = word[depth] - 'a';
-
-    if (deleteHelper(node->children[index], word, depth + 1)) {
-        delete node->children[index];
-        node->children[index] = nullptr;
-
-        return !node->isEndOfWord && isEmpty(node);
-    }
-
-    return false;
-}
-
-// === NODE EMPTY CHECK ===
-bool Trie::isEmpty(TrieNode* node) {
-    for (int i = 0; i < 26; i++)
-        if (node->children[i] != nullptr)
-            return false;
-    return true;
-}
-
-// === REMOVE FUNCTION ===
-void Trie::remove(const string &word) {
-    deleteHelper(root, word, 0);
+    return 0;
 }
