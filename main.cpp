@@ -1,33 +1,37 @@
 #include <iostream>
 #include <fstream>
-#include <string>
-#include "include/Trie.h"
-using namespace std;
+#include <algorithm>
+#include "../include/Trie.h"
 
 int main() {
-    Trie t;
-    string word;
-    ifstream file("dictionary.txt");
+    Trie trie;
+    std::ifstream file("dictionary.txt");
+    std::string word;
 
-    if (!file) {
-        cout << "Could not open dictionary file." << endl;
+    if (!file.is_open()) {
+        std::cout << "Error: Could not open dictionary.txt\n";
         return 1;
     }
 
-    // Load dictionary into Trie
+    // Load dictionary words from file
     while (file >> word) {
-        t.insert(word);
+        std::transform(word.begin(), word.end(), word.begin(), ::tolower);
+        trie.insert(word);
     }
 
-    cout << "Enter a word to check (or 'exit' to quit): ";
-    while (cin >> word && word != "exit") {
-        if (t.search(word)) {
-            cout << word << " is spelled correctly." << endl;
-        } else {
-            cout << word << " is misspelled." << endl;
-        }
-        cout << "Enter a word to check (or 'exit' to quit): ";
-    }
+    file.close();
+
+    // Spell checker
+    std::cout << "Enter a word: ";
+    std::cin >> word;
+
+    // Make lowercase
+    std::transform(word.begin(), word.end(), word.begin(), ::tolower);
+
+    if (trie.search(word))
+        std::cout << "Correct spelling.\n";
+    else
+        std::cout << "Incorrect spelling.\n";
 
     return 0;
 }

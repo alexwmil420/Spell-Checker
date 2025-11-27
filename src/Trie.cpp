@@ -1,53 +1,77 @@
-#include "Trie.h"
+#include "../include/Trie.h"
 
-// === TrieNode Constructor ===
+// =========================
+// Constructor: TrieNode
+// =========================
 TrieNode::TrieNode() {
     isEndOfWord = false;
     for (int i = 0; i < 26; i++)
         children[i] = nullptr;
 }
 
-// === Trie Constructor ===
+// =========================
+// Constructor: Trie
+// =========================
 Trie::Trie() {
     root = new TrieNode();
 }
 
-// === INSERT FUNCTION ===
-void Trie::insert(const string &word) {
-    TrieNode* temp = root;
+// =========================
+// INSERT (recursive-like but simple)
+// =========================
+void Trie::insert(const std::string &word) {
+    TrieNode* cur = root;
 
     for (char c : word) {
         int index = c - 'a';
-        if (!temp->children[index])
-            temp->children[index] = new TrieNode();
-        temp = temp->children[index];
+
+        if (!cur->children[index]) {
+            cur->children[index] = new TrieNode();
+        }
+
+        cur = cur->children[index];
     }
 
-    temp->isEndOfWord = true;
+    cur->isEndOfWord = true;
 }
 
-// === SEARCH FUNCTION ===
-bool Trie::search(const string &word) {
-    TrieNode* temp = root;
+// =========================
+// SEARCH (exact style of BST search)
+// =========================
+bool Trie::search(const std::string &word) {
+    TrieNode* cur = root;
 
     for (char c : word) {
         int index = c - 'a';
-        if (!temp->children[index])
+        if (!cur->children[index])
             return false;
-        temp = temp->children[index];
+        cur = cur->children[index];
     }
 
-    return temp->isEndOfWord;
+    return cur->isEndOfWord;
 }
 
-// === DELETE HELPER ===
-bool Trie::deleteHelper(TrieNode* node, const string &word, int depth) {
+// =========================
+// Helper: Check if node has no children
+// =========================
+bool Trie::nodeEmpty(TrieNode* node) {
+    for (int i = 0; i < 26; i++)
+        if (node->children[i] != nullptr)
+            return false;
+    return true;
+}
+
+// =========================
+// DELETE (exact same pattern as BST recursive delete)
+// =========================
+bool Trie::deleteHelper(TrieNode* node, const std::string &word, int depth) {
     if (!node) return false;
 
     if (depth == word.size()) {
         if (!node->isEndOfWord) return false;
+
         node->isEndOfWord = false;
-        return isEmpty(node);
+        return nodeEmpty(node);
     }
 
     int index = word[depth] - 'a';
@@ -56,21 +80,13 @@ bool Trie::deleteHelper(TrieNode* node, const string &word, int depth) {
         delete node->children[index];
         node->children[index] = nullptr;
 
-        return !node->isEndOfWord && isEmpty(node);
+        return !node->isEndOfWord && nodeEmpty(node);
     }
 
     return false;
 }
 
-// === NODE EMPTY CHECK ===
-bool Trie::isEmpty(TrieNode* node) {
-    for (int i = 0; i < 26; i++)
-        if (node->children[i] != nullptr)
-            return false;
-    return true;
-}
-
-// === REMOVE FUNCTION ===
-void Trie::remove(const string &word) {
+// Public remove()
+void Trie::remove(const std::string &word) {
     deleteHelper(root, word, 0);
 }
