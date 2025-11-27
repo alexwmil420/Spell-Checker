@@ -1,24 +1,22 @@
 #include "../include/Trie.h"
 
-// =========================
+
 // Constructor: TrieNode
-// =========================
+
 TrieNode::TrieNode() {
     isEndOfWord = false;
     for (int i = 0; i < 26; i++)
         children[i] = nullptr;
 }
 
-// =========================
+
 // Constructor: Trie
-// =========================
 Trie::Trie() {
     root = new TrieNode();
 }
 
-// =========================
-// INSERT (recursive-like but simple)
-// =========================
+// INSERT 
+
 void Trie::insert(const std::string &word) {
     TrieNode* cur = root;
 
@@ -35,9 +33,8 @@ void Trie::insert(const std::string &word) {
     cur->isEndOfWord = true;
 }
 
-// =========================
-// SEARCH (exact style of BST search)
-// =========================
+
+// SEARCH 
 bool Trie::search(const std::string &word) {
     TrieNode* cur = root;
 
@@ -51,9 +48,9 @@ bool Trie::search(const std::string &word) {
     return cur->isEndOfWord;
 }
 
-// =========================
+
 // Helper: Check if node has no children
-// =========================
+
 bool Trie::nodeEmpty(TrieNode* node) {
     for (int i = 0; i < 26; i++)
         if (node->children[i] != nullptr)
@@ -61,9 +58,9 @@ bool Trie::nodeEmpty(TrieNode* node) {
     return true;
 }
 
-// =========================
-// DELETE (exact same pattern as BST recursive delete)
-// =========================
+
+// DELETE
+
 bool Trie::deleteHelper(TrieNode* node, const std::string &word, int depth) {
     if (!node) return false;
 
